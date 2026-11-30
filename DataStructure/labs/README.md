@@ -13,6 +13,8 @@
 | `lab07-tree` | 二叉树 | `ClosestSharedAncestor.cpp`、`ConstructTree.cpp`、`RightSideOfTree.cpp` |
 | `lab08-tree-heap` | 哈夫曼/堆/日程合并 | `huffmanDecode.cpp`、`logsMerge.cpp`、`schedule.cpp` |
 | `lab09-bst` | 二叉搜索树 | `lab9-01.cpp`（范围和）、`lab9-02.cpp`（第 k 小）、`lab9-03.cpp`（迭代器） |
+| `lab10-hash-containers` | 滑动窗口/哈希 | `lab10-01.cpp`（差值限定）、`lab10-02.cpp`（最长连续序列）、`lab10-03.cpp`（异位词分组） |
+| `lab11-graph` | 图 | `Lab11-01.cpp`（钥匙和房间）、`Lab11-02.cpp`（冗余连接）、`Lab11-03.cpp`（最小费用连通） |
 
 编译单个文件：
 
