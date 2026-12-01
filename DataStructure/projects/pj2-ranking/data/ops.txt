@@ -1,0 +1,27 @@
+# PJ2 测试操作序列（26 条，覆盖全部功能、同分、非满树、第一名退赛、全体退赛、恢复、查询后继续更新、非法操作）
+winner
+top 3
+update 0004 99
+winner
+withdraw 0002
+winner
+withdraw 0004
+winner
+withdraw 0001
+withdraw 0003
+withdraw 0005
+winner
+top 2
+restore 0002
+winner
+new 0006,Qian,88,T
+top 5
+update 9999 50
+update 0006 120
+top 0
+show
+update 0005 96
+winner
+restore 0001
+winner
+quit

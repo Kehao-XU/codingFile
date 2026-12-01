@@ -9,6 +9,7 @@
 | `MidTerm/` | 第 1～8 讲学案、练习骨架、参考答案、实测日志、可视化动画 |
 | `labs/` | Lab01～Lab07，见 `labs/README.md` |
 | `projects/zuma/` | 课程 Project 1（Zuma），CMake 工程 |
+| `projects/pj2-ranking/` | 课程 Project 2（胜者树动态排名），含对照实验与报告 |
 | `python-basics/` | 早期 Python 基础练习 |
 | `slides/` | 课件/PPT 生成工具（`build_ppt.py`、`slides.json`、`_raw/`） |
 | `tools/` | `extract_pptx.py`、`viz_check.js` |
