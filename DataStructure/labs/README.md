@@ -15,6 +15,7 @@
 | `lab09-bst` | 二叉搜索树 | `lab9-01.cpp`（范围和）、`lab9-02.cpp`（第 k 小）、`lab9-03.cpp`（迭代器） |
 | `lab10-hash-containers` | 滑动窗口/哈希 | `lab10-01.cpp`（差值限定）、`lab10-02.cpp`（最长连续序列）、`lab10-03.cpp`（异位词分组） |
 | `lab11-graph` | 图 | `Lab11-01.cpp`（钥匙和房间）、`Lab11-02.cpp`（冗余连接）、`Lab11-03.cpp`（最小费用连通） |
+| `lab12-graph-topo` | 拓扑排序/分层最短路 | `lab12-01.cpp`（分组拓扑）、`lab12-02.cpp`（限中转的最短路）、`lab12-03.cpp`（并行课程） |
 
 编译单个文件：
 
