@@ -14,7 +14,7 @@ Command Invalid(const std::string& reason) {
     return command;
 }
 
-// 不接受参数的命令（DROP/SHOW/HELP/UNDO/HINT/QUIT）。
+// 不接受参数的命令（DROP/SHOW/HELP/UNDO/QUIT）。
 Command NoArgument(CommandType type, std::size_t extraTokens, const char* name) {
     if (extraTokens != 0) {
         return Invalid(std::string(name) + " 不接受参数（输入 HELP 查看用法）");
@@ -63,9 +63,6 @@ Command CommandParser::Parse(const std::string& line) {
     }
     if (head == "U" || head == "UNDO") {
         return NoArgument(CommandType::Undo, extra, "UNDO");
-    }
-    if (head == "HINT") {
-        return NoArgument(CommandType::Hint, extra, "HINT");
     }
     if (head == "Q" || head == "QUIT" || head == "EXIT") {
         return NoArgument(CommandType::Quit, extra, "QUIT");

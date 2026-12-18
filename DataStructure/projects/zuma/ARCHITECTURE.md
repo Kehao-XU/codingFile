@@ -24,7 +24,6 @@
 | --- | --- |
 | ✅ 详细设计 | 五项基本功能：关卡选择与读取、发射/插入/丢弃、普通消除与连锁消除、轨道自动增长、状态显示与胜负判断 |
 | ✅ 详细设计 | 异常输入处理、关卡文件校验、显示与计分规则（题目允许自行设计，需在报告中说明） |
-| ✅ 架构预留 | 撤销/重做（`GameState` 快照 + 历史栈）、提示系统（`IHintProvider`）、扩展关卡来源（`ILevelSource`）、随机/难度扩展点 |
 | ❌ 不在本期实现 | 图形界面、网络对战、存档文件持久化 |
 
 ### 1.3 设计原则
@@ -71,7 +70,7 @@
 [回合开始]
   (1) 读取并解析玩家输入
       ├─ 非法 → 输出错误提示，回到 (1)，游戏状态零变化    ← D9
-      └─ 合法 → 备份快照入历史栈（撤销扩展预留）           ← 5.6
+      └─ 合法 → 备份快照入历史栈                            ← 5.6
   (2) 执行操作
       ├─ FIRE n → 校验 1 ≤ n ≤ N+1
       │            ├─ 越界 → 输出错误提示，状态零变化，回到 (1)
@@ -196,7 +195,7 @@ sequenceDiagram
 | DS1 | **双向链表** `std::list<Ball>` | `Track`：轨道球链 | ① 在链**中间任意位置插入**是 O(1)（迭代器已定位）；② 消除时删除**连续区间**只需一次 `erase(first,last)`；③ 删除/插入**不会使其它节点的迭代器失效**，可以安全持有"断点左右两侧"的迭代器用于连锁判定；④ 天然表达"顺序相邻"这一游戏核心语义（相邻才消除） | 定位 O(N)、插入 O(1)、区间删除 O(k)、遍历 O(N) |
 | DS2 | **队列** `std::deque<Ball>`（对外仅暴露 FIFO 语义） | `FeedQueue`：等待区 | 等待区语义严格是**先进先出**，队列的 `pop_front/push_back` 一比一对应"依次进入轨道"；底层用 `deque` 而非 `std::queue` 是为了能**只读遍历**尚未入轨的彩球以完成显示（`std::queue` 不提供迭代器） | 入队/出队 O(1)，显示遍历 O(m) |
 | DS3 | **环形缓冲（循环队列）** `std::string` + 取模读指针 | `AmmoGenerator`：弹药 | 弹药是**无限循环序列**，把"用完后从头再来"直接建模为 `cursor = (cursor+1) % len`，无需扩容、无需重复拷贝字符串，天然表达无限供给（对应需求"弹药可以无限生成"） | 取字符 O(1)、推进 O(1)、空间 O(len) |
-| DS4 | **栈（LIFO）** `std::vector<GameState>` 尾部进出 | `Game::history_`：撤销历史（扩展预留） | 撤销必须是"最近一次操作最先被撤销"，与栈后进先出完全同构；用 `vector` 尾部操作实现 `push/pop`，且支持设置容量上限（默认 64）丢弃最旧快照 | 入栈/出栈 O(1) 摊还（快照为 O(N) 深拷贝，N 极小） |
+| DS4 | **栈（LIFO）** `std::vector<GameState>` 尾部进出 | `Game::history_`：撤销历史 | 撤销必须是"最近一次操作最先被撤销"，与栈后进先出完全同构；用 `vector` 尾部操作实现 `push/pop`，且支持设置容量上限（默认 64）丢弃最旧快照 | 入栈/出栈 O(1) 摊还（快照为 O(N) 深拷贝，N 极小） |
 | DS5 | **哈希表** `std::unordered_map<char, ColorInfo>` | `ColorRegistry` | 颜色字符 → 显示样式的**按键快速查表**，渲染时每球查一次；未知颜色走兜底分支而非抛异常，保证关卡文件里出现新字母时程序不崩溃 | 查找 O(1) 平均 |
 | DS6 | **数组/向量** `std::vector<Level>`、`std::vector<EliminationRound>` | 关卡菜单；回合内的连锁记录 | 元素数量少、需按下标访问与顺序遍历，连续内存最合适 | 下标 O(1)、追加 O(1) 摊还 |
 | DS7 | **字符串** `std::string` | 关卡原始字段、命令缓冲区 | 关卡文件字段本身是字符序列，直接承载原始数据便于回显与调试；也是环形缓冲的静态存储 | — |
@@ -356,7 +355,7 @@ private:
 } // namespace zuma::core
 ```
 
-- `Ball` 为轻量值类型：`struct Ball { char color; }`（预留 `bool marked` 等渲染标记字段）。
+- `Ball` 为轻量值类型：`struct Ball { char color; }`。
 - 位置定位实现为从 `begin()` 前进 `pos-1` 步（O(N)，N ≤ 30）；`PositionOf` 只做**只读**用途（校验），实际插入由 `Insert` 内部的同一次遍历完成，避免二次遍历。
 
 ### 5.3 等待区（`FeedQueue`）
@@ -470,7 +469,7 @@ public:
     const std::vector<std::string>& Warnings() const noexcept;   // 未注册颜色等提示
     std::size_t LegalPositionMax() const noexcept;               // = 轨道长度 + 1
 
-    GameState Snapshot() const;              // Memento（撤销扩展点）
+    GameState Snapshot() const;              // 当前状态快照
     void      Restore(const GameState& s);
 
 private:
@@ -499,7 +498,7 @@ private:
 - **合法性判定集中在 `Game`**：`CommandParser` 只负责**语法**（是不是数字、有没有多余词元），`Game::Fire` 负责**语义**（位置是否越界）。两层校验保证"非法输入零副作用"（D9）。
 - **`viewCache_`**：`View()` 每次调用重建只读视图的成本是 O(N)，为纯粹起见可选择惰性刷新（在状态变更处标记 dirty）；这是实现细节，不改变接口。
 
-### 5.6 状态快照（`GameState`，撤销/重做扩展预留）
+### 5.6 状态快照（`GameState`）
 
 ```cpp
 struct GameState {                  // 值语义，可自由拷贝（Memento 模式）
@@ -514,8 +513,7 @@ struct GameState {                  // 值语义，可自由拷贝（Memento 模
 
 - 备份时机：**每个合法回合开始前**（非法输入不改变状态，故不入栈）。
 - 撤销语义：一次 `UNDO` 回到上一个回合开始前（含手持球、弹药指针、得分、回合数、胜负状态），可连续撤销；历史栈默认容量 64，超限丢弃最旧快照（`history_.erase(history_.begin())`）。
-- 成本：单次快照 O(N) 深拷贝（N ≤ 16），远小于人操作间隔，可接受；这是"内存换实现简单"的典型权衡，也便于后续扩展"回放/存档"（`GameState` 可直接序列化）。
-- **重做（Redo）扩展**：预留第二个栈（`redoStack_`），`Undo` 时把当前状态推入 redo 栈，任何新操作清空 redo 栈；本期不实现。
+- 成本：单次快照 O(N) 深拷贝（N ≤ 16），远小于人操作间隔，可接受；这是"内存换实现简单"的典型权衡。
 
 ### 5.7 命令解析（`cli::CommandParser`）
 
@@ -527,15 +525,14 @@ struct GameState {                  // 值语义，可自由拷贝（Memento 模
 | 丢弃 | `DROP` / `D` | 丢弃当前球 |
 | 显示 | `SHOW` / `S` | 重新渲染当前状态（不消耗回合） |
 | 帮助 | `HELP` / `H` / `?` | 显示命令说明与规则摘要（不消耗回合） |
-| 撤销 | `UNDO` / `U` | 撤销上一回合（预留接口，本期直接可用） |
-| 提示 | `HINT` | 给出建议落点（预留接口，默认提示"未启用"） |
+| 撤销 | `UNDO` / `U` | 撤销上一回合 |
 | 退出 | `QUIT` / `Q` / `EXIT` | 结束本局（状态标记 `Quit`，不计胜负） |
 | 空行 | （直接回车） | 视为无效输入，重新提示，不计回合 |
 
 ```cpp
 namespace zuma::cli {
 
-enum class CommandType { Fire, Drop, Show, Help, Undo, Hint, Quit, Invalid };
+enum class CommandType { Fire, Drop, Show, Help, Undo, Quit, Invalid };
 
 struct Command {
     CommandType type = CommandType::Invalid;
@@ -564,7 +561,7 @@ public:
 ```
 
 - 屏幕内容 = **本回合发生了什么（回合日志）+ 当前状态面板**，两者始终属于同一帧，互相一致。
-- `Invalid`（非法输入）、`Undo`、`Hint` 等分支同样先 `BeginFrame()` 再输出"提示 + 当前状态面板"，
+- `Invalid`（非法输入）、`Undo` 等分支同样先 `BeginFrame()` 再输出"提示 + 当前状态面板"，
   所以错误提示不会把上一次的棋盘留在屏幕上。
 - 一局结束时的第一帧**不**清屏，直接在最后一帧下方追加"本局结束"块，保留最终局面与本回合日志；
   此后若玩家输入非法（如不是 R/N/Q），才清屏重绘。
@@ -632,7 +629,7 @@ main()
  │   ├─ while (status == Playing):
  │   │     BeginFrame()（清屏重绘，见 5.8）→ Prompt → 读取一行
  │   │     空行/EOF/无效命令 处理（同样 BeginFrame 后输出提示 + 当前状态）
- │   │     SHOW/HELP/UNDO/HINT 等非回合命令就地处理（不推进回合）
+ │   │     SHOW/HELP/UNDO 等非回合命令就地处理（不推进回合）
  │   │     FIRE/DROP → Game::Fire / Game::Drop → RenderTurnResult → Render
  │   │     状态变为 Won/Lost → 跳出循环，追加结束画面（不清屏，保留最终局面）
  │   └─ AskPostGameAction：重玩本关 / 换关卡 / 退出（非法输入则清屏重绘该帧）
@@ -738,7 +735,6 @@ g++ -std=c++17 -Wall -Wextra -O2 -o zuma.exe src/main.cpp src/core/*.cpp src/cli
 | M3 规则引擎 | `Game`：回合流水线、`ApplyEndOfTurn`、`CheckOutcome`、`GameState`/撤销 | `test_game_turns` 全绿，特别是"非法输入零副作用"与"瞬时超限不判负"两条 |
 | M4 表示层 | `CommandParser`、`ConsoleView`、`ConsoleApp`、`main` | 人工跑通 7.2 的 11 项演示；异常输入不中断程序 |
 | M5 关卡与交付 | `levels/` 三份关卡、CMake 安装拷贝、运行说明、运行截图与 PDF | 解压后按说明可直接构建运行；需求追溯矩阵第 8 节全部勾选 |
-| M6 扩展（可选） | `HINT` 实现（`IHintProvider`）、随机关卡（`ILevelSource`）、redo 栈 | 演示撤销/提示；扩展不修改 `core` 既有规则语义 |
 
 > 顺序原则：**先让"改数据"正确（M1/M2），再让"流程"正确（M3），最后才是"界面"（M4）**。M2 的消除与连锁是本项目最容易出错的部分，必须在没有 IO 干扰的情况下用测试闭环。
 
@@ -808,26 +804,11 @@ g++ -std=c++17 -Wall -Wextra -O2 -o zuma.exe src/main.cpp src/core/*.cpp src/cli
 | 4 轨道自动增长 | `FeedQueue`、`Game::ApplyEndOfTurn` | 有效回合各入 1 球；空则不入；超限判负 | 单测 ④/⑤/⑥ + 演示 7/9 |
 | 5 状态与胜负判断 | `ConsoleView`、`Game::CheckOutcome`、`AmmoGenerator` | D6/D7/D8；显示链/手持/等待区/得分/回合 | 单测 ⑦ + 演示 8/9 |
 | 四 数据结构要求（≥2 种） | 全项目 | 7 类结构均有明确理由（第 4 节） | 文档 + 课堂讲解 |
-| 八 可选扩展 | `GameState` + 历史栈、`IHintProvider`、`ILevelSource` | 接口预留、可插拔 | 第 9 节 |
+| 八 可选扩展（撤销） | `GameState` + `Game::history_`（栈） | Memento + LIFO，见 5.6 | 单测（连续撤销、容量上限）+ 演示 11 |
 
 ---
 
-## 9. 扩展点设计（预留，不牺牲主流程）
-
-| 扩展 | 设计方式 | 接入点 |
-| --- | --- | --- |
-| **撤销 / 重做** | Memento（`GameState`）+ 栈（DS4），已在 `Game` 内落地；重做再预留一个栈 | `Game::Undo` / `CanUndo`，`UNDO` 命令已可用 |
-| **提示系统** | 定义接口 `IHintProvider { virtual std::optional<std::size_t> SuggestPosition(const GameViewData&) const = 0; }`；默认 `NullHintProvider` 返回"未实现"。实现类可穷举"每个候选位置模拟一次插入（复制本回合状态）"给出可消除的落点——由于 `GameState` 可拷贝，模拟器无需改动核心逻辑 | `Game` 构造函数注入（默认空实现），`HINT` 命令转发 |
-| **更多 / 随机关卡** | 抽象 `ILevelSource`：`FileLevelSource`（现有）与 `RandomLevelSource`（按种子生成 ACTIVE/FEED/AMMO/MAX_LENGTH） | `ConsoleApp` 的关卡获取处；`main.cpp` 装配 |
-| **难度设置** | 难度 = 关卡参数包（`MAX_LENGTH` 比例、FEED 长度、颜色种类数），用策略结构 `DifficultyProfile` 影响 `RandomLevelSource` 与提示开关 | 关卡选择前的难度菜单 |
-| **图形界面** | `core` 完全不依赖 CLI，`GameViewData` 与 `TurnResult` 已可作为 UI 数据源；只需新增 `gui/` 层订阅同一接口 | 新增 `IGameObserver`（可选） |
-| **存档 / 回放** | `GameState` 字段均为 POD/容器，直接序列化为文本即可 | 预留 `GameStateSerializer` |
-
-**设计约束**：扩展只允许"新增实现/新增层"，不允许修改 `core` 中已稳定的规则语义；规则扩展（如"炸弹球""时间限制"）应通过新增策略接口实现，避免把开关堆进 `Game`。
-
----
-
-## 10. 风险与开放问题
+## 9. 风险与开放问题
 
 | # | 事项 | 现状 / 处理 |
 | --- | --- | --- |
@@ -841,7 +822,7 @@ g++ -std=c++17 -Wall -Wextra -O2 -o zuma.exe src/main.cpp src/core/*.cpp src/cli
 
 ---
 
-## 11. 术语表
+## 10. 术语表
 
 | 术语 | 含义 |
 | --- | --- |
@@ -856,11 +837,11 @@ g++ -std=c++17 -Wall -Wextra -O2 -o zuma.exe src/main.cpp src/core/*.cpp src/cli
 
 ---
 
-## 12. 实现状态与验证记录
+## 11. 实现状态与验证记录
 
 本节记录架构落地后的实际状态，便于课堂检查时对照讲解。
 
-### 12.1 五项基本功能实现状态
+### 11.1 五项基本功能实现状态
 
 | 需求条目 | 实现位置 | 状态 | 验证方式 |
 | --- | --- | --- | --- |
@@ -870,16 +851,15 @@ g++ -std=c++17 -Wall -Wextra -O2 -o zuma.exe src/main.cpp src/core/*.cpp src/cli
 | 4 轨道自动增长 | `FeedQueue`、`Game::ApplyEndOfTurn` | ✅ | 单测（入球/空等待区/瞬时超限/判负）+ 会话 B 实测回合末 13 > 12 判负 |
 | 5 状态与胜负判断 | `ConsoleView`、`Game::CheckOutcome`、`AmmoGenerator` | ✅ | 单测（胜/负/开局即胜）+ 会话 A（胜利）与 B（失败）实测 |
 | 附加：撤销 | `GameState` + `Game::history_`（栈） | ✅ 已实现 | 单测（连续撤销、非法输入不入栈、容量上限）+ 会话 B 实测 |
-| 附加：提示 | `HINT` 命令 + 接口预留 | ⏳ 预留（命令给出说明） | 会话 B 实测提示文案 |
 
-### 12.2 构建与验证记录（本机实测）
+### 11.2 构建与验证记录（本机实测）
 
 ```bash
 # 编译（g++ 15.2.0 / MSYS2 MinGW-w64，-Wall -Wextra 零警告）
 g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/main.cpp src/core/*.cpp src/cli/*.cpp src/util/*.cpp -o build/zuma.exe
 g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/core/*.cpp src/cli/*.cpp src/util/*.cpp tests/*.cpp -o build/zuma_tests.exe
 
-# 单元测试：391 项检查，0 失败
+# 单元测试：390 项检查，0 失败
 ./build/zuma_tests.exe
 ```
 
@@ -894,7 +874,7 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/core/*.cpp src/cli/*.cpp src/util/*.c
 | E 退化模式 | 同上但输出重定向、不带 `--clear` | 输出中**不含任何 ANSI 转义**，逐帧追加，历史完整可读；`--no-clear` 效果相同 |
 | F 关卡加载异常 | `zuma levels/level1.txt broken.txt warn.txt` | 非法关卡被跳过并在首帧报错（行号 + 原因），重复字段给出警告，两者均未被清屏吞掉 |
 
-### 12.3 实现与设计稿的差异（均为细化，不改变任何规则语义）
+### 11.3 实现与设计稿的差异（均为细化，不改变任何规则语义）
 
 | # | 差异 | 原因 |
 | --- | --- | --- |
@@ -909,14 +889,14 @@ g++ -std=c++17 -Wall -Wextra -O2 -Isrc src/core/*.cpp src/cli/*.cpp src/util/*.c
 | 9 | `PlayOneGame`/`AskPostGameAction` 返回 `PostGameAction` 枚举，结束菜单移入 `ConsoleApp` | 结束菜单也要按帧重绘（保留最终局面后可清屏重绘），需要持有同一局 `Game` 对象 |
 | 10 | 关卡加载阶段的警告/错误暂存于 `startupWarnings_/startupErrors_`，在下一帧顶部显示一次 | 否则会被第一次清屏立刻抹掉 |
 | 11 | 构建以 `build.ps1` + 直接 g++ 为**已验证**路径，`CMakeLists.txt` 作为可选路径 | 开发环境只有 g++，未安装 CMake，故 CMake 目标未在本机执行 |
-| 12 | 新增第 3 个关卡 `levels/demo.txt` | 作为"更多关卡"扩展项，同时用于稳定复现消除/连锁/胜利演示 |
+| 12 | 新增第 3 个关卡 `levels/demo.txt` | 用于稳定复现消除/连锁/胜利演示 |
 
-### 12.4 复现验证
+### 11.4 复现验证
 
 ```bash
 cd zuma
 powershell -ExecutionPolicy Bypass -File .\build.ps1   # 编译游戏与测试
-.\build\zuma_tests.exe                                # 391 项检查应全部通过
+\build\zuma_tests.exe                                # 390 项检查应全部通过
 .\build\zuma.exe                                      # 直接游玩（选 1 = 演示关，默认每帧清屏重绘）
 .\build\zuma.exe --no-clear                           # 需要完整历史记录时改用追加模式
 ```

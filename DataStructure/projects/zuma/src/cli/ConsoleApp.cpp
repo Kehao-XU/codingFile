@@ -160,10 +160,6 @@ ConsoleApp::PostGameAction ConsoleApp::PlayOneGame(const core::Level& level) {
 
             case CommandType::Help:
                 view_->RenderHelp();
-                break;
-
-            case CommandType::Hint:
-                view_->RenderInfo("提示功能为预留扩展接口，尚未启用（见架构文档第 9 节）。");
                 view_->Render(game);
                 break;
 

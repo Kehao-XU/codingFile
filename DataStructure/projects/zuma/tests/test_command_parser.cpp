@@ -27,7 +27,7 @@ void RunCommandParserTests() {
         }
     }
 
-    CASE("Parser: DROP / SHOW / HELP / UNDO / HINT / QUIT");
+    CASE("Parser: DROP / SHOW / HELP / UNDO / QUIT");
     {
         CHECK(CommandParser::Parse("DROP").type == CommandType::Drop);
         CHECK(CommandParser::Parse("d").type == CommandType::Drop);
@@ -38,7 +38,6 @@ void RunCommandParserTests() {
         CHECK(CommandParser::Parse("?").type == CommandType::Help);
         CHECK(CommandParser::Parse("UNDO").type == CommandType::Undo);
         CHECK(CommandParser::Parse("u").type == CommandType::Undo);
-        CHECK(CommandParser::Parse("HINT").type == CommandType::Hint);
         CHECK(CommandParser::Parse("QUIT").type == CommandType::Quit);
         CHECK(CommandParser::Parse("q").type == CommandType::Quit);
         CHECK(CommandParser::Parse("EXIT").type == CommandType::Quit);

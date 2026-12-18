@@ -5,7 +5,7 @@
 
 namespace zuma::cli {
 
-enum class CommandType { Fire, Drop, Show, Help, Undo, Hint, Quit, Invalid };
+enum class CommandType { Fire, Drop, Show, Help, Undo, Quit, Invalid };
 
 struct Command {
     CommandType type = CommandType::Invalid;

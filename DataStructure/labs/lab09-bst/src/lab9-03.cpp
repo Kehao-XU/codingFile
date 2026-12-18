@@ -12,12 +12,6 @@
 //
 // 复杂度：next() 和 hasNext() 均摊 O(1)（每个结点总共进出栈一次），空间 O(h)。
 //
-// 测试用例（对应 main 里的 3 组）：
-//   1) root = [7,3,15,null,null,9,20]
-//      依次 next → 3, 7, 9, 15, 20，最后 hasNext = false
-//   2) root = [1]        → next = 1，hasNext = false
-//   3) root = [2,1,3]    → 1, 2, 3
-
 #include <climits>
 #include <cstdio>
 #include <queue>

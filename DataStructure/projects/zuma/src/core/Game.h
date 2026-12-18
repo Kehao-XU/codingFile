@@ -17,7 +17,7 @@
 
 namespace zuma::core {
 
-// 一个回合的完整执行记录，供渲染、调试与将来的回放使用。
+// 一个回合的完整执行记录，供渲染与调试使用。
 struct TurnResult {
     bool ok = true;                    // false = 操作非法，游戏状态零变化
     std::string message;               // 失败原因
