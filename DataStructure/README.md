@@ -6,7 +6,7 @@
 
 | 路径 | 内容 |
 |---|---|
-| `MidTerm/` | 第 1～8 讲学案、练习骨架、参考答案、实测日志、可视化动画 |
+| `MidTerm/` | 第 1～13 讲学案（期中前 1–8，期中后 9–13）、练习骨架、参考答案、实测日志、可视化动画 |
 | `labs/` | Lab01～Lab07，见 `labs/README.md` |
 | `projects/zuma/` | 课程 Project 1（Zuma），CMake 工程 |
 | `projects/pj2-ranking/` | 课程 Project 2（胜者树动态排名），含对照实验与报告 |
