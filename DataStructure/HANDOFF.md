@@ -11,23 +11,23 @@
 
 | 目录 | 学案 | 主题 | 代码 |
 |---|---|---|---|
-| `MidTerm/Lesson1/` | 学案01_数据结构与算法复杂度.md | 概念、ADT、程序步、大 O | `src/timing.cpp` |
-| `MidTerm/Lesson2/` | 学案02_线性表数组与顺序表.md | 地址计算、矩阵压缩、顺序表 AMN | `src/seqlist.cpp` |
-| `MidTerm/Lesson3/` | 学案03_链表.md | 单/循环/双向/静态链表 | `src/linkedlist.cpp` |
-| `MidTerm/Lesson4/` | 学案04_串与模式匹配.md | BF / KR / KMP next / BM | `src/match.cpp` |
-| `MidTerm/Lesson5/` | 学案05_栈和队列.md | 两栈共享、isp/icp、循环队列 | `src/stack_queue.cpp` |
-| `MidTerm/Lesson6/` | 学案06_递归和广义表.md | 递归转非递归、n 皇后、广义表 | `src/recursion.cpp` |
-| `MidTerm/Lesson7/` | 学案07_树与二叉树.md | 术语、性质、遍历、建树 | `src/binarytree.cpp` |
-| `MidTerm/Lesson8/` | 学案08_二叉树续.md | Catalan、线索、堆、Huffman | `src/heap_huffman.cpp` |
-| `MidTerm/Lesson9/` | 学案09_搜索与索引.md | 顺序/折半/BST/最优 BST | `src/search.cpp` |
-| `MidTerm/Lesson10/` | 学案10_AVL树与哈希.md | AVL 旋转、哈希函数与冲突处理 | `src/avl_hash.cpp` |
-| `MidTerm/Lesson11/` | 学案11_图.md | 存储、DFS/BFS、连通分量、MST | `src/graph.cpp` |
-| `MidTerm/Lesson12/` | 学案12_图的最短路径与拓扑.md | Dijkstra/Bellman-Ford/Floyd、拓扑、关键路径 | `src/graph2.cpp` |
-| `MidTerm/Lesson13/` | 学案13_排序.md | 八种内部排序、稳定性、决策树下界 | `src/sort.cpp` |
+| `lessons/Lesson1/` | 学案01_数据结构与算法复杂度.md | 概念、ADT、程序步、大 O | `src/timing.cpp` |
+| `lessons/Lesson2/` | 学案02_线性表数组与顺序表.md | 地址计算、矩阵压缩、顺序表 AMN | `src/seqlist.cpp` |
+| `lessons/Lesson3/` | 学案03_链表.md | 单/循环/双向/静态链表 | `src/linkedlist.cpp` |
+| `lessons/Lesson4/` | 学案04_串与模式匹配.md | BF / KR / KMP next / BM | `src/match.cpp` |
+| `lessons/Lesson5/` | 学案05_栈和队列.md | 两栈共享、isp/icp、循环队列 | `src/stack_queue.cpp` |
+| `lessons/Lesson6/` | 学案06_递归和广义表.md | 递归转非递归、n 皇后、广义表 | `src/recursion.cpp` |
+| `lessons/Lesson7/` | 学案07_树与二叉树.md | 术语、性质、遍历、建树 | `src/binarytree.cpp` |
+| `lessons/Lesson8/` | 学案08_二叉树续.md | Catalan、线索、堆、Huffman | `src/heap_huffman.cpp` |
+| `lessons/Lesson9/` | 学案09_搜索与索引.md | 顺序/折半/BST/最优 BST | `src/search.cpp` |
+| `lessons/Lesson10/` | 学案10_AVL树与哈希.md | AVL 旋转、哈希函数与冲突处理 | `src/avl_hash.cpp` |
+| `lessons/Lesson11/` | 学案11_图.md | 存储、DFS/BFS、连通分量、MST | `src/graph.cpp` |
+| `lessons/Lesson12/` | 学案12_图的最短路径与拓扑.md | Dijkstra/Bellman-Ford/Floyd、拓扑、关键路径 | `src/graph2.cpp` |
+| `lessons/Lesson13/` | 学案13_排序.md | 八种内部排序、稳定性、决策树下界 | `src/sort.cpp` |
 
 每个 lesson 下都是 `学案*.md` + `src/` + `solution/` + `output/` + `log/`：`src/` 是练习骨架（函数体只剩 `// TODO` + 任务描述），`solution/` 是参考答案，`output/` 放 `.exe`（已忽略），`log/` 放实测日志 `.txt`（进库）。
 
-另外三份横向材料：`MidTerm/期中总复习.md`（八讲汇总 + 30 条易错点 + 往年卷链接），`MidTerm/期中冲刺.md`（精简版：速查 20 条 + 15 道填空 + 8 道手算 + 8 道算法默写 + 5 道简答），`MidTerm/viz/`（22 个自包含 HTML 动画，`index.html` 是入口，双击即可看，无外部依赖；左边图形、右边代码行高亮和变量表，可单步）。
+另外三份横向材料：`lessons/期中总复习.md`（八讲汇总 + 30 条易错点 + 往年卷链接），`lessons/期中冲刺.md`（精简版：速查 20 条 + 15 道填空 + 8 道手算 + 8 道算法默写 + 5 道简答），`lessons/viz/`（22 个自包含 HTML 动画，`index.html` 是入口，双击即可看，无外部依赖；左边图形、右边代码行高亮和变量表，可单步）。
 
 改动动画后先跑 `node tools/viz_check.js`：它把全部帧画一遍，检查元素越界、文字重叠、文字压图形。只能抓几何问题，抓不到字形细节。
 
@@ -81,8 +81,8 @@ python ... --dir <path>          # 指定项目目录（默认当前目录）
 
 ## 待办
 
-- 第 9–13 讲已按新增课件的 5 章写完（搜索、AVL+哈希、图、图进阶、排序），见 `MidTerm/Lesson9`–`Lesson13`。
-- `MidTerm/` 已提交；后续改动见 git log。
+- 第 9–13 讲已按新增课件的 5 章写完（搜索、AVL+哈希、图、图进阶、排序），见 `lessons/Lesson9`–`Lesson13`。
+- `lessons/` 已提交；后续改动见 git log。
 - 若要用新版上下文：把本文件的路径直接丢给新会话，说"读 notes.md，接着做 X"。
 - 期中后的内容还没有总复习/冲刺稿；如需可以再出一份（参考 `期中总复习.md` + `期中冲刺.md`）。
 

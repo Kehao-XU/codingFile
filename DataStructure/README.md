@@ -6,7 +6,7 @@
 
 | 路径 | 内容 |
 |---|---|
-| `MidTerm/` | 第 1～13 讲学案（期中前 1–8，期中后 9–13）、练习骨架、参考答案、实测日志、可视化动画 |
+| `lessons/` | 第 1～13 讲学案（期中前 1–8，期中后 9–13）、练习骨架、参考答案、实测日志、可视化动画 |
 | `labs/` | Lab01～Lab07，见 `labs/README.md` |
 | `projects/zuma/` | 课程 Project 1（Zuma），CMake 工程 |
 | `projects/pj2-ranking/` | 课程 Project 2（胜者树动态排名），含对照实验与报告 |
@@ -15,9 +15,9 @@
 | `tools/` | `extract_pptx.py`、`viz_check.js` |
 | `HANDOFF.md` | 本课程的历史交接笔记 |
 
-## MidTerm
+## lessons
 
-入口：`MidTerm/期中总复习.md`。每讲的结构：
+入口：`lessons/期中总复习.md`。每讲的结构：
 
 ```
 LessonN/
@@ -28,7 +28,7 @@ LessonN/
 └─ output/       # 编译产物，已忽略
 ```
 
-动画入口：`MidTerm/viz/index.html`，直接用浏览器打开。
+动画入口：`lessons/viz/index.html`，直接用浏览器打开。
 
 ## Labs
 
