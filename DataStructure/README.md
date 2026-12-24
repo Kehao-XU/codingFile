@@ -17,7 +17,7 @@
 
 ## lessons
 
-入口：`lessons/期中总复习.md`。每讲的结构：
+入口：期中 `lessons/期中总复习.md`（精简版 `期中冲刺.md`）；期末 `lessons/期末总复习.md`（精简版 `期末冲刺.md`）；PPT 作业题在 `lessons/课后习题.md`。每讲的结构：
 
 ```
 LessonN/
