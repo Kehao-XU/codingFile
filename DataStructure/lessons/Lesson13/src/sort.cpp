@@ -34,6 +34,18 @@ static void swapElem(Elem &a, Elem &b) {
 //       自测：n=10 的数据上比较 33 次、移动 45 次。
 static void insertSort(Elem *a, int n) {
     // TODO
+    for (int i = 0; i < n; ++i) {
+        Elem t = a[i];
+        ++g_mov;
+        int j = i - 1;
+        while (j >= 0 && less(t, a[j])) {
+            a[j + 1] = a[j];
+            ++g_mov;
+            --j;
+        }
+        a[j + 1] = t;
+        ++g_mov;
+    }
 }
 
 // ---------------- 冒泡排序（带提前结束） ----------------
@@ -42,6 +54,16 @@ static void insertSort(Elem *a, int n) {
 //       自测：n=10 时比较 45 次、移动 81 次。
 static void bubbleSort(Elem *a, int n) {
     // TODO
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (less(a[j + 1], a[j])) {
+                swapElem(a[j], a[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
 }
 
 // ---------------- 直接选择排序 ----------------
@@ -49,6 +71,15 @@ static void bubbleSort(Elem *a, int n) {
 //       自测：比较 45 次、移动 24 次；不稳定。
 static void selectSort(Elem *a, int n) {
     // TODO
+    for (int i = 0; i < n - 1; ++i) {
+        int min_id = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (less(a[j], a[min_id])) {
+                min_id = j;
+            }
+        }
+        if(min_id != i) swapElem(a[i], a[min_id]);
+    }
 }
 
 // ---------------- 希尔排序 ----------------
@@ -56,6 +87,39 @@ static void selectSort(Elem *a, int n) {
 //       自测：n=10 时比较 29 次、移动 57 次。
 static void shellSort(Elem *a, int n) {
     // TODO
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; ++i) {
+            Elem t = a[i];
+            int j = i - gap;
+            while (j >= 0 && less(t, a[j])) {
+                a[j + gap] = a[j];
+                j -= gap;
+            }
+            a[j + gap] = t;
+        }
+    }
+}
+
+static void mergeSortRec(Elem *a, Elem *tmp, int l, int r) {
+    if (l >= r) return;
+    int mid = (l + r) / 2;
+    //下面两个函数调用把这个序列的左半部分和右半部分排好序
+    mergeSortRec(a, tmp, l, mid);
+    mergeSortRec(a, tmp, mid, r);
+
+    int i = l, j = mid + 1, k = l; //k是tmp的迭代器
+    while (i <= mid && j <= r) {
+        //在排好序的状态下，不断比较左半部分和右半部分的元素，让较小的放入tmp数组
+        //本质就是合并两个升序数列
+        if (less(a[j], a[i])) tmp[k++] = a[j++];
+        else tmp[k++] = a[i++];
+    }
+    //在半个序列已经全部进tmp的情况下，另外半个序列总是会有一些剩余
+    //这些剩余本来就是升序的，可以直接逐个放进tmp数组
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= r) tmp[k++] = a[j++];
+    //将tmp数组逐个放进原数组
+    for (int t = l; t <= r; ++t) a[t] = tmp[t];
 }
 
 // ---------------- 归并排序 ----------------
@@ -63,6 +127,29 @@ static void shellSort(Elem *a, int n) {
 //       自测：比较 22 次、移动 68 次；稳定。
 static void mergeSort(Elem *a, int n) {
     // TODO
+    Elem* tmp;
+    mergeSortRec(a, tmp, 0, n - 1);
+}
+
+static void recQuickSort(Elem *a, int low, int high) {
+    if (low >= high) return;
+
+    Elem pivot = a[low];//先暂存一下枢轴
+    int i = low, j = high;//两个指针分别指向区间的左右端点
+    while (i < j) {//i始终在j左边，相遇的地方就是枢轴应该放的位置
+        //从右边找小于枢轴的，放到枢轴左边（i处）
+        while (i < j && less(pivot, a[j])) --j;
+        a[i] = a[j];
+        //从左边找大于枢轴的，放到枢轴右边（j处）
+        while (i < j && less(a[i], pivot)) ++i;
+        a[j] = a[i];
+    }
+    a[i] = pivot;
+    //在对枢轴左边和枢轴右边调用快排之前，上面的代码段保证了左边的元素都小于右边的元素
+    //而最终这个递归函数达到的效果是左右两边都是有序的，那总体必然有序
+
+    recQuickSort(a, low, i - 1);
+    recQuickSort(a, i + 1, high);
 }
 
 // ---------------- 快速排序 ----------------
@@ -71,14 +158,35 @@ static void mergeSort(Elem *a, int n) {
 //       自测：n=10 时比较 33 次、移动 36 次；有序输入会退化成 O(n^2)。
 static void quickSort(Elem *a, int n) {
     // TODO
+    recQuickSort(a, 0, n - 1);
 }
 
 // ---------------- 堆排序 ----------------
+
+//对a[i]进行下沉
+static void siftDown(Elem* a, int i, int n) {
+    Elem t = a[i];
+    int j = 2 * n + 1;
+    while (j < n) {
+        if (j + 1 < n && less(a[j], a[j + 1])) ++j;
+        if (less(a[j], t)) break;
+        a[i] = a[j];
+        i = j;
+        j = j * 2 + 1;
+    }
+    a[i] = t;
+}
+
 // TODO: 先建最大堆（从最后一个非叶结点起 siftDown），
 //       再反复把堆顶和末尾交换、对前面 n-1 个元素 siftDown。
 //       自测：n=10 时比较 41 次、移动 71 次；不稳定。
 static void heapSort(Elem *a, int n) {
     // TODO
+    for (int i = (n - 2) / 2; i >= 0; --i) siftDown(a, i, n);
+    for (int i = n - 1; i > 0; --i) {
+        swapElem(a[0], a[i]);
+        siftDown(a, 0, i);
+    }
 }
 
 // ---------------- 基数排序（LSD，十进制） ----------------
@@ -86,6 +194,22 @@ static void heapSort(Elem *a, int n) {
 //       自测：n=10 时 g_cmp = 0，移动 20 次；稳定。
 static void radixSort(Elem *a, int n) {
     // TODO
+    std::vector<Elem> buf(n);
+    int maxKey = 0;
+    for (int i = 0; i < n; ++i) {
+        maxKey = std::max(maxKey, a[i].key);
+    }
+
+    for (int exp = 1; maxKey / exp > 0; exp *= 10) {
+        int cnt[10] = {};
+        //统计在这个位上是0，1，……，9的数共有几个
+        for (int i = 0; i < n; ++i) ++cnt[(a[i].key / exp) % 10];
+        int pos[10];
+        pos[0] = 0;        //每个位对应的输入从对应的pos开始
+        for (int d = 1; d < 10; ++d) pos[d] = pos[d - 1] + cnt[d - 1];
+        for (int i = 0; i < n; ++i) buf[pos[(a[i].key / exp) % 10]++] = a[i];
+        for (int i = 0; i < n; ++i) a[i] = buf[i];
+    }
 }
 
 // ---------------- 辅助 ----------------

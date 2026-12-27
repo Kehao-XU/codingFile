@@ -37,6 +37,29 @@ static void floyd(int n, const int w[MAXN][MAXN]) {
 //       自测：边 0→1 0→2 1→3 2→3 2→4 3→5 4→5，6 个顶点 → 输出 0 1 2 3 4 5。
 static void topoSort(int n, const std::vector<std::pair<int, int>> &edges) {
     // TODO
+    std::vector<int> indeg(n, 0);
+    std::vector<std::vector<int>> adj(n);
+
+    for (auto& edge : edges) {
+        ++indeg[edge.second];
+        adj[edge.first].push_back(edge.second);
+    }
+
+    std::queue<int> q;
+    for (int i = 0; i < n; ++i) {
+        if (indeg[i] == 0) q.push(i);
+    }
+    std::vector<int> order;
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) {
+            if (--indeg[v] == 0) q.push(v);
+        }
+    }
+
 }
 
 // ---------------- 关键路径 ----------------
@@ -52,6 +75,56 @@ struct Act {
 //            关键活动 a2 a4 a6 a7 a8，关键路径长度 9。
 static void criticalPath(int n, const std::vector<Act> &acts) {
     // TODO
+    std::vector<std::vector<int>> adj(n), radj(n);
+    std::vector<int> indeg(n, 0), outdeg(n, 0);
+    int w[n][n] = {INF};
+
+    std::vector<int> ve(n, 0);
+    for (int i = 0; i < acts.size(); ++i) {
+        adj[acts[i].u].push_back(i);
+        radj[acts[i].v].push_back(i);
+        ++indeg[acts[i].v];
+        ++outdeg[acts[i].u];
+    }
+
+    std::queue<int> q;
+    for (int i = 0; i < n; ++i) {
+        if (indeg[i] == 0) q.push(i);
+    }
+
+    std::vector<int> order;
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (int id : adj[u]) {
+            int v = acts[id].v;
+            ve[v] = std::max(ve[v], ve[u] + acts[id].w);
+            if (--indeg[v] == 0) q.push(v);
+        }
+    }
+
+    int total = 0;
+    for (int i = 0; i < n; ++i) {
+        if (ve[i] > total) total = ve[i];
+    }
+
+    std::vector<int> vl(n, total);
+    for (int oi = n - 1; oi >= 0; --oi) {
+        int u = order[oi];
+        for (int id : adj[u]) {
+            int v = acts[id].v;
+            vl[u] = std::min(vl[u], vl[v] - acts[id].w);
+        }
+    }
+
+    std::vector<int> critical_act_ids;
+    for(int i = 0; i < acts.size(); ++i) {
+        const Act& a = acts[i];
+        int e = ve[a.u];
+        int l = vl[a.v] - a.w;
+        if (e == l) critical_act_ids.push_back(i);
+    }
 }
 
 int main() {
