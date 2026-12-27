@@ -1,4 +1,6 @@
+//MidTerm
 #include <iostream>
+#include <queue>
 #include <stack>
 #include <string>
 #include <vector>
@@ -132,4 +134,160 @@ int height(TreeNode* root) {
     }
 
     return h;
+}
+
+//Final
+//===二叉搜索树的查找（非递归）===
+struct TreeNode{
+    int val;
+    TreeNode *left, *right;
+};
+
+TreeNode* find(int val, TreeNode* root) {
+    if (root->val == val) return root;
+    TreeNode* it = root;
+    while (it != nullptr && it->val != val) {
+        if (it->val < val) it = it->right;
+        else it = it->left;
+    }
+    return it;
+}
+
+//=== 二叉搜索树删除关键字 key 的结点 ===
+//erase函数返回的是从p节点开始，从p的子树中删去val为关键值的节点后，这个子树的根
+TreeNode* erase(TreeNode* p, int key) {
+    if (!p) return nullptr;
+    if (key < p->val) p->left = erase(p->left, key);//对左子树进行处理后再接上
+    else if (key > p->val) p->right = erase(p->right, key);//同上
+    else {
+        if (!p->left || !p->right) {
+            //如果p本身只有一个子女或者没有子女，那只需要删去p，然后接上左子女/右子女/空
+            TreeNode* c = p->left ? p->left : p->right;
+            delete p;
+            return c;
+        } else {
+            //p既有左子女又有右子女，那就要找到它的中序前继
+            //用这个值来替代p，然后把这个前驱节点删掉
+            TreeNode* q = p->left;
+            while (q->right) q = q->right;
+            p->val = q->val;
+            p->left = erase(p->left, q->val);
+        }
+    }
+    return p;
+}
+
+//===哈希表（线性探查法）的插入与查找===
+int insert(std::vector<int> hash_table, int key) {
+    int SIZE = hash_table.size();
+    int index = key % SIZE;
+    while (hash_table[index % SIZE] != -1) ++index;
+    index %= SIZE;
+    hash_table[index] = key;
+    return index;
+}
+
+int find(std::vector<int> hash_table, int key) {
+    int SIZE = hash_table.size();
+    int index = key % SIZE;
+    int total = 0;
+    while (hash_table[index % SIZE] != key && ++total < SIZE) ++index;
+    index %= SIZE;
+    return index;
+}
+
+//===邻接表存储的图，写出 DFS 和 BFS 的访问序列===
+std::vector<int> dfs(std::vector<std::vector<int>> adj, int start) {
+    std::stack<int> st;
+    st.push(start);
+    std::vector<int> order;
+    std::vector<bool> vis(MAXN, false);
+
+    while (!st.empty()) {
+        int u = st.front();
+        st.pop();
+        vis[u] = true;
+        order.push_back(u);
+        for (int v : adj[u]) {
+            if (!vis[v]) st.push(v);
+        }
+    }
+
+    return order;
+}
+
+std::vector<int> bfs(std::vector<std::vector<int>> adj, int start) {
+    std::queue<int> q;
+    q.push(start);
+    std::vector<int> order;
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) {
+            q.push(v);
+        }
+    }
+
+    return order;
+}
+
+int prim(int start, int w[][], int n) {
+    std::vector<int> low(n, INF), from(n ,-1);
+    std::vector<bool> vis(n, false);
+    low[start] = 0;
+    int total = 0;
+
+    //总共执行n次循环，对n个元素进行处理
+    for (int k = 0; k < n; ++k) {
+        //这里的u代表low中最小元素的索引
+        int u = -1;
+        for (int i = 0; i < n; ++i) {
+            //如果u本身是-1，那么没法作为索引，如果不是-1的话就可以和现在访问的元素进行比较
+            if (!vis[i] && (u == -1 || low[i] < low[u])) u = i;
+        }
+        //最终取出了low数组中的最小元素
+        vis[u] = true;
+        total += low[u];
+        
+        for (int v = 0; v < n; ++v){
+            //用u去松弛剩下的元素
+            if (!vis[v] && w[u][v] && w[u][v] < low[v]) {
+                low[v] = w[u][v];
+                from[v] = u;
+            }
+        }
+    }
+    return total;
+}
+
+//===Dijkstra 算法（邻接矩阵，非负权，求单源最短路）===
+std::vector<int> Dijkstra(int w[][], int n, int src) {
+    std::vector<int> dist(n, INF), from(n ,-1);
+    std::vector<bool> vis(n, false);
+    dist[start] = 0;
+    std::vector<int> order;
+
+    //总共执行n次循环，对n个元素进行处理
+    for (int k = 0; k < n; ++k) {
+        //这里的u代表low中最小元素的索引
+        int u = -1;
+        for (int i = 0; i < n; ++i) {
+            //如果u本身是-1，那么没法作为索引，如果不是-1的话就可以和现在访问的元素进行比较
+            if (!vis[i] && (u == -1 || dist[i] < dist[u])) u = i;
+        }
+        //最终取出了low数组中的最小元素
+        vis[u] = true;
+        order.push_back(u);
+        
+        for (int v = 0; v < n; ++v){
+            //用u去松弛剩下的元素
+            if (!vis[v] && w[u][v] && dist[u] + w[u][v] < dist[v]) {
+                dist[v] = dist[u] + w[u][v];
+                from[v] = u;
+            }
+        }
+    }
+    return total;
 }
